@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaSmart — Smart Water, Smart City</title>
+<style>
+  :root{
+    --blue-900:#0d3b73;
+    --blue-800:#0f4c8c;
+    --blue-700:#1565c0;
+    --blue-600:#1976d2;
+    --blue-500:#2196f3;
+    --blue-400:#42a5f5;
+    --blue-100:#e3f2fd;
+    --blue-50:#f3f9ff;
+    --green:#2e9e5b;
+    --green-bg:#e6f7ec;
+    --red:#e53935;
+    --red-bg:#fdecea;
+    --ink:#0f2740;
+    --ink-soft:#5b7893;
+    --line:#e3edf5;
+    --card:#ffffff;
+    --page:#f4f9fd;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    background:linear-gradient(160deg,#0a2a4a,#123a63 40%,#0a2a4a);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+  .stage-title{
+    color:#eaf4ff;
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    opacity:.7;
+    font-weight:600;
+  }
+
+  /* ---------- Phone frame ---------- */
+  .phone{
+    width:320px;
+    height:660px;
+    background:#000;
+    border-radius:44px;
+    padding:10px;
+    box-shadow:0 30px 60px rgba(0,0,0,.45), 0 0 0 2px #111;
+    position:relative;
+  }
+  .screen{
+    width:100%;
+    height:100%;
+    background:var(--page);
+    border-radius:34px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute;
+    top:10px; left:50%;
+    transform:translateX(-50%);
+    width:120px; height:22px;
+    background:#000;
+    border-radius:14px;
+    z-index:50;
+  }
+  .statusbar{
+    height:40px;
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+    z-index:10;
+  }
+  .statusbar.on-blue{ color:#fff; }
+  .statusbar .icons{ display:flex; gap:5px; align-items:center; }
+
+  .app-body{
+    flex:1 1 auto;
+    overflow-y:auto;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+    display:flex;
+    flex-direction:column;
+  }
+  .app-body::-webkit-scrollbar{display:none;}
+
+  /* ---------- Nav controls under phone ---------- */
+  .controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    max-width:320px;
+  }
+  .controls button{
+    background:rgba(255,255,255,.08);
+    color:#dbeaff;
+    border:1px solid rgba(255,255,255,.25);
+    padding:7px 12px;
+    border-radius:20px;
+    font-size:12px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .controls button:hover{ background:rgba(255,255,255,.2); }
+  .controls button.active{ background:#2196f3; border-color:#2196f3; color:#fff; }
+
+  /* ---------- generic pieces ---------- */
+  .page{ display:none; flex-direction:column; height:100%; }
+  .page.active{ display:flex; }
+
+  .hero-header{
+    background:linear-gradient(135deg,var(--blue-700),var(--blue-500));
+    color:#fff;
+    padding:18px 20px 22px;
+    flex:0 0 auto;
+  }
+  .hero-header .row{ display:flex; align-items:center; justify-content:space-between; }
+  .hero-header h1{ font-size:19px; margin:0; font-weight:700; }
+  .icon-btn{
+    width:34px;height:34px;border-radius:10px;
+    background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer; border:none; color:#fff;
+  }
+
+  .back-row{
+    display:flex; align-items:center; gap:14px;
+    padding:16px 18px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    flex:0 0 auto;
+  }
+  .back-row .back-btn{
+    width:32px;height:32px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--blue-50); color:var(--blue-700);
+    cursor:pointer; border:none; font-size:16px;
+  }
+  .back-row h2{ margin:0; font-size:17px; color:var(--ink); font-weight:700; }
+  .back-row.on-blue{ background:linear-gradient(135deg,var(--blue-700),var(--blue-500)); border:none; }
+  .back-row.on-blue h2{ color:#fff; }
+  .back-row.on-blue .back-btn{ background:rgba(255,255,255,.2); color:#fff; }
+
+  .content{ flex:1 1 auto; overflow-y:auto; padding:16px 18px 90px; }
+
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 2px 14px rgba(15,60,110,.06);
+    margin-bottom:14px;
+    border:1px solid var(--line);
+  }
+
+  /* bottom nav */
+  .bottom-nav{
+    position:absolute; left:0; right:0; bottom:0;
+    background:#fff;
+    border-top:1px solid var(--line);
+    display:flex;
+    padding:8px 4px 12px;
+    z-index:20;
+  }
+  .nav-item{
+    flex:1;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10.5px; color:#9db2c4; cursor:pointer;
+    font-weight:600;
+    background:none;border:none;
+  }
+  .nav-item.active{ color:var(--blue-600); }
+  .nav-item svg{ width:20px; height:20px; }
+
+  /* ---------- Splash screen ---------- */
+  .splash{
+    background:linear-gradient(180deg,#eaf4ff 0%, #cfe8fb 60%, #bfe1fb 100%);
+    align-items:center; justify-content:center; text-align:center;
+    position:relative;
+  }
+  .splash-content{ margin-top:-40px; }
+  .drop-logo{ width:110px; margin-bottom:14px; }
+  .brand{ font-size:27px; font-weight:800; color:var(--blue-800); letter-spacing:.2px;}
+  .tagline{ color:var(--ink-soft); font-size:13px; margin-top:4px;}
+  .ripple-wrap{ position:absolute; bottom:120px; left:0; right:0; display:flex; justify-content:center; }
+  .loading-wrap{ position:absolute; bottom:60px; left:0; right:0; text-align:center; }
+  .loading-wrap p{ font-size:12px; color:var(--ink-soft); margin-bottom:8px;}
+  .progress-track{ width:150px; height:5px; background:#dcecfb; border-radius:6px; margin:0 auto; overflow:hidden;}
+  .progress-fill{ width:65%; height:100%; background:var(--blue-600); border-radius:6px; }
+
+  /* ---------- Login ---------- */
+  .login-page{ background:#fff; }
+  .login-hero{ text-align:center; padding:34px 20px 10px; }
+  .login-hero .drop-logo{ width:64px; }
+  .login-hero .brand{ font-size:22px; }
+  .login-hero .tagline{ font-size:11.5px; }
+  .login-form{ padding:22px 24px; }
+  .login-form h3{ font-size:19px; margin:0 0 2px; color:var(--ink); }
+  .login-form p.sub{ color:var(--ink-soft); font-size:13px; margin:0 0 18px; }
+  .field{
+    display:flex; align-items:center; gap:10px;
+    border:1.5px solid var(--line); border-radius:12px;
+    padding:13px 14px; margin-bottom:14px;
+    color:var(--ink-soft); font-size:13.5px;
+  }
+  .field input{
+    border:none; outline:none; flex:1; font-size:13.5px; color:var(--ink); background:transparent;
+  }
+  .field svg{ flex:0 0 auto; color:var(--blue-600); }
+  .forgot{ text-align:right; font-size:12.5px; color:var(--blue-600); margin-bottom:20px; cursor:pointer; font-weight:600;}
+  .btn-primary{
+    width:100%; padding:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--blue-700),var(--blue-600));
+    color:#fff; font-weight:700; font-size:14px; letter-spacing:.5px;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,101,192,.28);
+  }
+  .register-line{ text-align:center; font-size:13px; color:var(--ink-soft); margin-top:18px; }
+  .register-line a{ color:var(--blue-600); font-weight:700; text-decoration:none; cursor:pointer;}
+  .wave{
+    position:absolute; bottom:0; left:0; right:0; height:80px;
+    background:linear-gradient(180deg, rgba(227,242,253,0) 0%, var(--blue-100) 100%);
+    border-radius:60% 60% 0 0 / 100% 100% 0 0;
+    z-index:-1; opacity:.7;
+  }
+
+  /* ---------- Home ---------- */
+  .home-page{ background:var(--page); }
+  .home-content{ padding:0 18px 90px; margin-top:-14px; }
+  .status-card{
+    background:#fff; border-radius:16px; padding:16px;
+    display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 8px 24px rgba(15,60,110,.12);
+    margin-bottom:14px;
+  }
+  .status-card .label{ font-size:12.5px; color:var(--ink-soft); font-weight:600; margin-bottom:6px;}
+  .status-pill{ display:flex; align-items:center; gap:6px; color:var(--green); font-weight:700; font-size:15px; margin-bottom:10px;}
+  .status-pill .dot{ width:9px;height:9px;border-radius:50%;background:var(--green); }
+  .next-supply{ display:flex; align-items:center; gap:6px; color:var(--ink); font-size:13px; font-weight:600;}
+  .two-col{ display:flex; gap:12px; margin-bottom:16px; }
+  .mini-card{ flex:1; background:#fff; border-radius:14px; padding:13px; border:1px solid var(--line);}
+  .mini-card.tip{ background:var(--green-bg); border:none; }
+  .mini-card .mini-label{ font-size:11.5px; color:var(--ink-soft); font-weight:600;}
+  .mini-card .mini-value{ font-size:16px; font-weight:800; color:var(--blue-700); margin-top:4px;}
+  .mini-card.tip .mini-value{ color:var(--green); font-size:13.5px; }
+  .section-title{ font-size:14.5px; font-weight:700; color:var(--ink); margin:6px 0 10px; }
+  .quick-actions{ display:flex; gap:10px; margin-bottom:10px; }
+  .qa-btn{
+    flex:1; background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:14px 6px; text-align:center; cursor:pointer;
+  }
+  .qa-icon{
+    width:38px;height:38px;border-radius:50%; margin:0 auto 8px;
+    display:flex;align-items:center;justify-content:center; color:#fff;
+  }
+  .qa-icon.blue{ background:var(--blue-500);}
+  .qa-icon.green{ background:var(--green);}
+  .qa-icon.red{ background:var(--red);}
+  .qa-btn span{ font-size:11px; font-weight:600; color:var(--ink); }
+  .hero-graphic{ position:absolute; right:14px; top:14px; opacity:.9;}
+
+  /* ---------- Supply page ---------- */
+  .supply-status-card .row{ display:flex; align-items:center; justify-content:space-between; }
+  .supply-status-card .ok-circle{
+    width:36px;height:36px;border-radius:50%; background:var(--green-bg);
+    display:flex;align-items:center;justify-content:center; color:var(--green);
+  }
+  .small-label{ font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:4px;}
+  .big-good{ color:var(--green); font-weight:800; font-size:16px; margin-bottom:4px;}
+  .desc{ font-size:12.5px; color:var(--ink-soft); }
+  .timing-row{ display:flex; align-items:center; gap:8px; color:var(--ink); font-weight:700; font-size:14px; margin-top:6px;}
+  .schedule-row{ display:flex; justify-content:space-between; padding:8px 0; font-size:13px; color:var(--ink); border-bottom:1px solid var(--line);}
+  .schedule-row:last-child{ border-bottom:none; }
+  .schedule-row .day{ font-weight:600; color:var(--ink-soft); }
+  .maint-card{ display:flex; gap:12px; align-items:flex-start; }
+  .maint-icon{ width:34px;height:34px;border-radius:9px; background:var(--blue-50); display:flex;align-items:center;justify-content:center; color:var(--blue-600); flex:0 0 auto;}
+
+  /* ---------- Usage page ---------- */
+  .tabs{ display:flex; background:var(--blue-50); border-radius:12px; padding:4px; margin-bottom:16px;}
+  .tab{ flex:1; text-align:center; padding:9px 0; font-size:12.5px; font-weight:700; color:var(--ink-soft); border-radius:9px; cursor:pointer;}
+  .tab.active{ background:var(--blue-700); color:#fff; }
+  .usage-total{ font-size:24px; font-weight:800; color:var(--blue-700); }
+  .usage-total span{ font-size:14px; font-weight:600; color:var(--ink-soft); }
+  .bars{ display:flex; align-items:flex-end; gap:14px; height:120px; margin:18px 0 8px; padding:0 4px;}
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+  .bar{ width:100%; max-width:32px; background:linear-gradient(180deg,var(--blue-500),var(--blue-700)); border-radius:6px 6px 2px 2px; }
+  .bar-col .lbl{ font-size:10.5px; color:var(--ink-soft); font-weight:600; }
+  .tip-row{ display:flex; align-items:center; gap:10px; padding:9px 0; font-size:13px; color:var(--ink); border-bottom:1px solid var(--line);}
+  .tip-row:last-child{ border:none; }
+  .tip-check{ width:20px;height:20px;border-radius:50%; background:var(--green-bg); color:var(--green); display:flex;align-items:center;justify-content:center; flex:0 0 auto;}
+
+  /* ---------- Report leakage ---------- */
+  .form-label{ font-size:12.5px; font-weight:700; color:var(--ink); margin:14px 0 8px;}
+  .form-label:first-child{ margin-top:0; }
+  .select-box, .input-box, .textarea-box{
+    border:1.5px solid var(--line); border-radius:12px; padding:13px 14px;
+    font-size:13.5px; color:var(--ink-soft); width:100%; background:#fff; outline:none;
+    font-family:inherit;
+  }
+  .select-box{ display:flex; align-items:center; justify-content:space-between; cursor:pointer;}
+  .upload-box{
+    border:1.6px dashed #b9d3ea; border-radius:14px; padding:26px 10px;
+    text-align:center; color:var(--blue-600); font-weight:700; font-size:13px; cursor:pointer;
+    background:var(--blue-50);
+  }
+  .upload-box svg{ display:block; margin:0 auto 8px; color:var(--blue-500); }
+  .textarea-box{ height:80px; resize:none; }
+  .submit-btn{
+    width:100%; margin-top:20px; padding:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--blue-700),var(--blue-600)); color:#fff;
+    font-weight:700; font-size:14px; cursor:pointer; box-shadow:0 8px 18px rgba(21,101,192,.28);
+  }
+
+  .toast{
+    position:absolute; bottom:100px; left:16px; right:16px;
+    background:var(--ink); color:#fff; padding:12px 16px; border-radius:12px;
+    font-size:13px; text-align:center; opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; transform:translateY(8px);
+    z-index:60;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-title">AquaSmart — Interactive Prototype</div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+
+      <!-- ================= SPLASH ================= -->
+      <div class="page active" id="page-splash">
+        <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+        <div class="app-body splash">
+          <div class="splash-content">
+            <svg class="drop-logo" viewBox="0 0 120 140" fill="none">
+              <path d="M60 8C60 8 22 58 22 88C22 109.5 39 126 60 126C81 126 98 109.5 98 88C98 58 60 8 60 8Z" fill="url(#g1)"/>
+              <circle cx="60" cy="88" r="30" fill="#0d3b73" opacity="0.15"/>
+              <path d="M42 92 L50 84 L58 92 L68 78 L78 88" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs><linearGradient id="g1" x1="22" y1="8" x2="98" y2="126"><stop stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>
+            </svg>
+            <div class="brand">AquaSmart</div>
+            <div class="tagline">Smart Water, Smart City</div>
+          </div>
+          <div class="loading-wrap">
+            <p>Loading...</p>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LOGIN ================= -->
+      <div class="page" id="page-login">
+        <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+        <div class="app-body login-page">
+          <div style="padding:6px 18px;">
+            <button class="icon-btn" style="background:var(--blue-50); color:var(--blue-700);" onclick="go('splash')">←</button>
+          </div>
+          <div class="login-hero">
+            <svg class="drop-logo" viewBox="0 0 120 140" fill="none">
+              <path d="M60 8C60 8 22 58 22 88C22 109.5 39 126 60 126C81 126 98 109.5 98 88C98 58 60 8 60 8Z" fill="url(#g2)"/>
+              <path d="M42 92 L50 84 L58 92 L68 78 L78 88" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs><linearGradient id="g2" x1="22" y1="8" x2="98" y2="126"><stop stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>
+            </svg>
+            <div class="brand">AquaSmart</div>
+            <div class="tagline">Smart Water, Smart City</div>
+          </div>
+          <div class="login-form">
+            <h3>Welcome Back!</h3>
+            <p class="sub">Login to your account</p>
+            <div class="field">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+              <input type="text" placeholder="Mobile Number / Email">
+            </div>
+            <div class="field">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <input type="password" placeholder="Password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="forgot">Forgot Password?</div>
+            <button class="btn-primary" onclick="go('home')">LOGIN</button>
+            <div class="register-line">Don't have an account? <a>Register</a></div>
+          </div>
+          <div class="wave"></div>
+        </div>
+      </div>
+
+      <!-- ================= HOME ================= -->
+      <div class="page" id="page-home">
+        <div class="statusbar on-blue" style="position:absolute;top:0;left:0;right:0;">
+          <span>9:41</span><span class="icons">📶 📡 🔋</span>
+        </div>
+        <div class="app-body home-page">
+          <div class="hero-header" style="position:relative; padding-top:44px;">
+            <div class="row">
+              <button class="icon-btn" onclick="go('login')">☰</button>
+              <h1>AquaSmart</h1>
+              <button class="icon-btn">🔔</button>
+            </div>
+            <div style="margin-top:16px; font-size:13px; opacity:.9;">Good Morning,</div>
+            <div style="font-size:22px; font-weight:800;">User!</div>
+            <svg class="hero-graphic" width="70" height="80" viewBox="0 0 120 140" fill="none">
+              <path d="M60 8C60 8 22 58 22 88C22 109.5 39 126 60 126C81 126 98 109.5 98 88C98 58 60 8 60 8Z" fill="#fff" opacity="0.9"/>
+            </svg>
+          </div>
+          <div class="home-content">
+            <div class="status-card">
+              <div>
+                <div class="label">Water Supply Status</div>
+                <div class="status-pill"><span class="dot"></span>Available</div>
+                <div class="label" style="margin-bottom:2px;">Next Supply</div>
+                <div class="next-supply">🕒 06:00 AM - 08:00 AM</div>
+              </div>
+              <div style="font-size:34px;">🚰</div>
+            </div>
+
+            <div class="two-col">
+              <div class="mini-card">
+                <div class="mini-label">Water Usage</div>
+                <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">Today</div>
+                <div class="mini-value">120 Liters 📊</div>
+              </div>
+              <div class="mini-card tip">
+                <div class="mini-label" style="color:var(--green);">Today's Tip</div>
+                <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">Save water</div>
+                <div class="mini-value">Save life 🌱</div>
+              </div>
+            </div>
+
+            <div class="section-title">Quick Actions</div>
+            <div class="quick-actions">
+              <div class="qa-btn" onclick="go('supply')">
+                <div class="qa-icon blue">💧</div><span>Water Supply</span>
+              </div>
+              <div class="qa-btn" onclick="go('usage')">
+                <div class="qa-icon green">📈</div><span>Water Usage</span>
+              </div>
+              <div class="qa-btn" onclick="go('leakage')">
+                <div class="qa-icon red">⚠️</div><span>Report Leakage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-item active" onclick="go('home')">🏠<span>Home</span></button>
+          <button class="nav-item" onclick="go('supply')">💧<span>Supply</span></button>
+          <button class="nav-item" onclick="go('usage')">📈<span>Usage</span></button>
+          <button class="nav-item" onclick="go('leakage')">📋<span>Complaints</span></button>
+          <button class="nav-item" onclick="toast('Profile coming soon')">👤<span>Profile</span></button>
+        </div>
+      </div>
+
+      <!-- ================= WATER SUPPLY ================= -->
+      <div class="page" id="page-supply">
+        <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+        <div class="back-row on-blue">
+          <button class="back-btn" onclick="go('home')">←</button>
+          <h2>Water Supply</h2>
+        </div>
+        <div class="content">
+          <div class="card supply-status-card">
+            <div class="row">
+              <div>
+                <div class="small-label">Current Status</div>
+                <div class="big-good">Supply Available</div>
+                <div class="desc">Water supply is normal in your area.</div>
+              </div>
+              <div class="ok-circle">✓</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="small-label">Today's Supply Timing</div>
+            <div class="timing-row">🕒 06:00 AM - 08:00 AM</div>
+          </div>
+
+          <div class="card">
+            <div class="small-label" style="margin-bottom:8px;">Weekly Schedule</div>
+            <div class="schedule-row"><span class="day">Mon</span><span>06:00 AM - 08:00 AM</span></div>
+            <div class="schedule-row"><span class="day">Tue</span><span>06:00 AM - 08:00 AM</span></div>
+            <div class="schedule-row"><span class="day">Wed</span><span>06:00 AM - 08:00 AM</span></div>
+            <div class="schedule-row"><span class="day">Thu</span><span>06:00 AM - 08:00 AM</span></div>
+            <div class="schedule-row"><span class="day">Fri</span><span>06:00 AM - 08:00 AM</span></div>
+            <div class="schedule-row"><span class="day">Sat</span><span>06:00 AM - 08:00 AM</span></div>
+            <div class="schedule-row"><span class="day">Sun</span><span>06:00 AM - 08:00 AM</span></div>
+          </div>
+
+          <div class="card maint-card">
+            <div class="maint-icon">🔧</div>
+            <div>
+              <div class="small-label" style="margin-bottom:4px;">Maintenance Info</div>
+              <div class="desc">Pipeline maintenance on 26 May 2024 in your area.</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-item" onclick="go('home')">🏠<span>Home</span></button>
+          <button class="nav-item active" onclick="go('supply')">💧<span>Supply</span></button>
+          <button class="nav-item" onclick="go('usage')">📈<span>Usage</span></button>
+          <button class="nav-item" onclick="go('leakage')">📋<span>Complaints</span></button>
+          <button class="nav-item" onclick="toast('Profile coming soon')">👤<span>Profile</span></button>
+        </div>
+      </div>
+
+      <!-- ================= WATER USAGE ================= -->
+      <div class="page" id="page-usage">
+        <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+        <div class="back-row">
+          <button class="back-btn" onclick="go('home')">←</button>
+          <h2>Water Usage</h2>
+        </div>
+        <div class="content">
+          <div class="tabs">
+            <div class="tab" onclick="setTab(this)">Day</div>
+            <div class="tab" onclick="setTab(this)">Week</div>
+            <div class="tab active" onclick="setTab(this)">Month</div>
+          </div>
+
+          <div class="card">
+            <div class="small-label">This Month Usage</div>
+            <div class="usage-total">3580 <span>Liters</span></div>
+            <div class="bars">
+              <div class="bar-col"><div class="bar" style="height:55%;"></div><span class="lbl">Week 1</span></div>
+              <div class="bar-col"><div class="bar" style="height:70%;"></div><span class="lbl">Week 2</span></div>
+              <div class="bar-col"><div class="bar" style="height:78%;"></div><span class="lbl">Week 3</span></div>
+              <div class="bar-col"><div class="bar" style="height:100%;"></div><span class="lbl">Week 4</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="small-label" style="margin-bottom:6px;">Usage Tips</div>
+            <div class="tip-row"><span class="tip-check">✓</span>Turn off taps while brushing</div>
+            <div class="tip-row"><span class="tip-check">✓</span>Fix leaking taps</div>
+            <div class="tip-row"><span class="tip-check">✓</span>Use bucket instead of shower</div>
+            <div class="tip-row"><span class="tip-check">✓</span>Use water wisely, save life 💧</div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-item" onclick="go('home')">🏠<span>Home</span></button>
+          <button class="nav-item" onclick="go('supply')">💧<span>Supply</span></button>
+          <button class="nav-item active" onclick="go('usage')">📈<span>Usage</span></button>
+          <button class="nav-item" onclick="go('leakage')">📋<span>Complaints</span></button>
+          <button class="nav-item" onclick="toast('Profile coming soon')">👤<span>Profile</span></button>
+        </div>
+      </div>
+
+      <!-- ================= REPORT LEAKAGE ================= -->
+      <div class="page" id="page-leakage">
+        <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+        <div class="back-row">
+          <button class="back-btn" onclick="go('home')">←</button>
+          <h2>Report Leakage</h2>
+        </div>
+        <div class="content">
+          <div class="form-label">Leakage Type</div>
+          <div class="select-box" onclick="cycleType(this)">
+            <span id="typeLabel">Select Type</span><span>▾</span>
+          </div>
+
+          <div class="form-label">Location</div>
+          <input class="input-box" type="text" id="locInput" placeholder="Enter Location">
+
+          <div class="form-label">Upload Photo</div>
+          <div class="upload-box" onclick="toast('Photo attached ✓')">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Upload Image
+          </div>
+
+          <div class="form-label">Description</div>
+          <textarea class="textarea-box" id="descInput" placeholder="Enter Details"></textarea>
+
+          <button class="submit-btn" onclick="submitReport()">SUBMIT REPORT</button>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-item" onclick="go('home')">🏠<span>Home</span></button>
+          <button class="nav-item" onclick="go('supply')">💧<span>Supply</span></button>
+          <button class="nav-item" onclick="go('usage')">📈<span>Usage</span></button>
+          <button class="nav-item active" onclick="go('leakage')">📋<span>Complaints</span></button>
+          <button class="nav-item" onclick="toast('Profile coming soon')">👤<span>Profile</span></button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button data-p="splash" onclick="go('splash')">Splash</button>
+    <button data-p="login" onclick="go('login')">Login</button>
+    <button data-p="home" onclick="go('home')">Home</button>
+    <button data-p="supply" onclick="go('supply')">Supply</button>
+    <button data-p="usage" onclick="go('usage')">Usage</button>
+    <button data-p="leakage" onclick="go('leakage')">Report Leakage</button>
+  </div>
+</div>
+
+<script>
+  function go(name){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+name).classList.add('active');
+    document.querySelectorAll('.controls button').forEach(b=>b.classList.toggle('active', b.dataset.p===name));
+    document.querySelector('.app-body').scrollTop = 0;
+  }
+
+  function setTab(el){
+    el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  const types = ['Select Type','Pipe Burst','Tap Leakage','Sewage Leak','Meter Leakage'];
+  let typeIdx = 0;
+  function cycleType(el){
+    typeIdx = (typeIdx+1) % types.length;
+    document.getElementById('typeLabel').textContent = types[typeIdx];
+  }
+
+  function submitReport(){
+    toast('Report submitted successfully ✓');
+    setTimeout(()=>go('home'), 900);
+  }
+
+  let toastTimer;
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+  }
+
+  // auto-advance splash -> login
+  setTimeout(()=>{ if(document.getElementById('page-splash').classList.contains('active')) go('login'); }, 2200);
+</script>
+
+</body>
+</html>
